@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ECG skills tracker</title>
+<meta name="description" content="A personal ECG training page and progress tracker. Practise reading computer-drawn rhythm strips and 12-lead ECGs, measure intervals with calipers, repeat weak patterns on a spaced schedule, rate your skills, log real cases without identifiers, and use QTc, axis, LVH and Sgarbossa calculators. Frosted glass panels over a soft blur, pink in light mode and violet night in dark mode, with ECG paper. Also: ECG quiz, EKG trainer, study tracker, ECG atlas.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono&display=swap">
+<script>{const r=document.documentElement,m=matchMedia('(prefers-color-scheme:dark)');let p='';try{p=localStorage.getItem('ecg-theme')||''}catch{}
+window.setT=v=>{if(v!==undefined){p=v;try{localStorage.setItem('ecg-theme',v)}catch{}}r.dataset.t=p||r.dataset.theme||(m.matches?'dark':'light');window.themePref=p};setT();m.addEventListener('change',()=>setT());new MutationObserver(()=>setT()).observe(r,{attributes:true,attributeFilter:['data-theme']})}</script>
+<style>
+/* Same look as the Station grader page: frosted windows, pink by day, violet by night */
+:root{color-scheme:light;--ink:#37102f;--mut:#6d4562;--glass:rgba(255,255,255,.62);--solid:#fff5f9;--row:rgba(255,255,255,.5);--line:rgba(120,30,85,.16);--edge:rgba(255,255,255,.85);--ac:#b3164f;--on:#fff;--grad:linear-gradient(135deg,#d92f6b,#2b3a94);--tile:rgba(255,255,255,.6);--ok:#17694a;--no:#b3164f;--sh:0 18px 50px rgba(95,15,65,.2);--paper:#fffbfc;--g1:#fae1e9;--g2:#efb3c7;--tr:#2a0f28}
+:root[data-t=dark]{color-scheme:dark;--ink:#f1edfb;--mut:#aaa3c0;--glass:rgba(30,28,40,.66);--solid:#1b1924;--row:rgba(255,255,255,.045);--line:rgba(255,255,255,.1);--edge:rgba(255,255,255,.13);--ac:#d68bff;--on:#15101f;--grad:linear-gradient(135deg,#d85cf0,#5b43f0);--tile:rgba(255,255,255,.09);--ok:#8be3b4;--no:#ff9dbb;--sh:0 24px 60px rgba(0,0,0,.5);--paper:#13111b;--g1:#221e30;--g2:#3c3357;--tr:#f5f1ff}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;background:#e0779f}[data-t=dark] body{background:#0b0a10}
+body::before{content:"";position:fixed;inset:-4vh -4vw;z-index:-1;background:url(img/bg-light.jpg) center/cover}
+[data-t=dark] body::before{background:radial-gradient(1.5px 1.5px at 13% 9%,#fff,#0000),radial-gradient(1.5px 1.5px at 57% 12%,#fffb,#0000),radial-gradient(2px 2px at 83% 21%,#fff,#0000),radial-gradient(1px 1px at 38% 24%,#fff8,#0000),radial-gradient(1.5px 1.5px at 92% 74%,#fff,#0000),radial-gradient(1px 1px at 7% 58%,#fff8,#0000),radial-gradient(1.5px 1.5px at 30% 88%,#fffb,#0000),radial-gradient(1px 1px at 66% 91%,#fff8,#0000),radial-gradient(46vmax 40vmax at 82% 16%,#5c2468,#0000 72%),radial-gradient(48vmax 44vmax at 10% 92%,#37345f,#0000 72%),radial-gradient(30vmax 26vmax at 52% 60%,#271a3e,#0000 75%),#0b0a10}
+header,main,footer{max-width:1160px;margin:0 auto;padding:0 max(16px,2.5vw)}
+h1{font-size:clamp(32px,5.4vw,52px);line-height:1.05;letter-spacing:-.03em;font-weight:700;margin:0;text-wrap:balance}h3{font-size:17px;line-height:1.35;margin:0 0 6px}p{margin:0 0 10px;max-width:68ch}a{color:var(--ac)}ul{margin:0;padding-left:20px}
+.tint,.two>div,.solo,.sg,#alist,#aview,footer>div{background:var(--glass);border:1px solid var(--edge);border-radius:22px;box-shadow:var(--sh);-webkit-backdrop-filter:blur(26px) saturate(1.3);backdrop-filter:blur(26px) saturate(1.3)}
+.tint{padding:clamp(20px,3.4vw,36px)}.two>div,.solo,.sg,#aview{padding:0 20px 20px;overflow:clip}.band{margin-bottom:18px}
+h2{display:flex;align-items:center;margin:0 -20px 18px;padding:12px 16px 12px 68px;border-bottom:1px solid var(--line);font:13px/1.4 "Space Mono",monospace;position:relative}h2::before{content:"";position:absolute;left:16px;width:9px;height:9px;border-radius:50%;background:var(--ac);box-shadow:16px 0 var(--line),32px 0 var(--line)}
+.mut{color:var(--mut)}.lede{color:var(--mut)}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sp{justify-content:space-between}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:18px}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}button{min-height:44px;padding:9px 18px;border:1px solid var(--line);border-radius:14px;background:var(--tile);font-weight:600;font-size:15px;cursor:pointer}button:hover{border-color:var(--ac)}button.go{background:var(--ac);border-color:transparent;color:var(--on)}button:disabled{opacity:.5;cursor:default}
+select,input,textarea{width:100%;min-height:44px;padding:9px 14px;border:1px solid var(--line);border-radius:14px;background:var(--row)}option,optgroup{background:var(--solid);color:var(--ink)}::placeholder{color:var(--mut);opacity:1}textarea{min-height:84px;resize:vertical}input[type=checkbox]{width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--ac)}label{display:block}label>span{display:block;font-weight:600;font-size:14.5px;margin-bottom:4px}.ck{display:flex;gap:9px;align-items:center;min-height:44px}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-tab="practice">
+<style>
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:22px;margin-bottom:18px}.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:17px;letter-spacing:-.01em}.brand svg{flex:none}.brand{padding:7px 14px 7px 8px;min-height:44px;border-radius:14px}#save{margin-left:auto;padding:13px 12px;border-radius:14px;font:13px/1.3 "Space Mono",monospace;color:var(--ink);text-align:right}
+nav,#theme,.brand,#save{background:var(--glass);border:1px solid var(--edge);box-shadow:var(--sh);-webkit-backdrop-filter:blur(26px) saturate(1.3);backdrop-filter:blur(26px) saturate(1.3)}nav{display:flex;overflow-x:auto;padding:4px;border-radius:18px;scrollbar-width:none}nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:10px 13px;border-radius:14px;min-height:44px}nav a[aria-current=page]{background:var(--tile)}
+@media(max-width:1000px){nav{order:3;width:100%}}@media(max-width:480px){.brand{font-size:0;gap:0;padding:4px}#save{margin-left:0;flex:1;text-align:left}}
+#note{background:var(--solid);border:1px solid var(--edge);border-radius:14px;padding:12px 16px;margin-bottom:18px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--on)}
+.ecg{position:relative;background:var(--paper);border:1px solid var(--g2);border-radius:14px;overflow-x:auto}.ecg svg{display:block}.ecg .in{position:relative;width:max-content;min-width:100%}.tr{fill:none;stroke:var(--tr);stroke-width:1.5;stroke-linejoin:round}.g1{fill:none;stroke:var(--g1);stroke-width:.6}.g2{fill:none;stroke:var(--g2);stroke-width:.9}.ecg text{font:600 12px Inter,system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:4px}
+.cal{position:absolute;top:0;bottom:0;width:32px;margin-left:-16px;cursor:ew-resize;touch-action:none}.cal::before{content:"";position:absolute;left:15px;top:0;bottom:0;width:2px;background:var(--no)}.cal::after{content:"";position:absolute;left:8px;bottom:0;width:16px;height:16px;border-radius:50%;background:var(--no)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:10px;margin:14px 0}.opts button{text-align:left;min-height:56px;font-size:15.5px}.opts button[aria-pressed=true]{border-color:var(--ac);box-shadow:inset 0 0 0 2px var(--ac)}.opts .y{background:color-mix(in srgb,var(--ok) 18%,var(--solid));border-color:var(--ok);opacity:1}.opts .n{background:color-mix(in srgb,var(--no) 16%,var(--solid));border-color:var(--no);opacity:1}
+.dots{display:flex;gap:5px}.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--mut)}.dots .y{background:var(--ok);border-color:var(--ok)}.dots .n{background:var(--no);border-color:var(--no)}.dots .d{background:var(--mut);border-color:var(--mut)}.dots .c{border-color:var(--ac)}
+#fb{background:var(--row);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:4px}#fb h3{font-size:21px}kbd{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:7px;background:var(--tile);padding:0 7px}
+</style>
+<header>
+<div class="brand"><svg width="34" height="34" viewBox="0 0 44 44" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d92f6b"/><stop offset="1" stop-color="#4a3fc4"/></linearGradient></defs><rect width="44" height="44" rx="13" fill="url(#lg)"/><path d="M6 24h8l3-5 4 14 5-23 4 14h8" fill="none" stroke="#fff" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/></svg>ECG skills</div>
+<nav aria-label="Sections"><a href="#practice">Practice</a><a href="#progress">Progress</a><a href="#atlas">Atlas</a><a href="#skills">Skills</a><a href="#cases">Cases</a><a href="#tools">Tools</a></nav>
+<div id="save" role="status">Connecting…</div><button id="theme">Theme: auto</button>
+</header>
+<main>
+<div id="note" role="status" hidden></div>
+<section id="v-practice">
+<div class="band tint">
+<div class="row sp"><h1 id="ask">What does this ECG show?</h1><div class="dots" id="dots" role="img" aria-label="Session progress"></div></div>
+<div class="row sp" style="margin:14px 0 10px"><div class="seg" id="modes" role="group" aria-label="What to practise"></div><div class="row"><button id="calb" aria-pressed="false">Calipers</button><button id="zoomb" aria-pressed="false">Enlarge</button></div></div>
+<div class="ecg" id="trace" tabindex="0" aria-label="ECG, scrolls sideways"></div>
+<p class="mut row sp" style="margin:6px 0 0;max-width:none;font-size:15px"><span id="cap"></span><b id="calr" aria-live="polite"></b></p>
+<div id="answer"></div>
+<div id="fb" aria-live="polite" hidden></div>
+</div>
+<div class="band two">
+<div><h2>Today</h2><div id="today"></div></div>
+<div><h2>Session settings</h2><div class="row" style="align-items:end"><label style="flex:1 1 200px"><span>Choose from</span><select id="src"><option value="smart">Smart mix: due, new, then weak</option><option value="due">Due for review</option><option value="weak">Weak patterns</option><option value="new">Not seen yet</option><option value="any">Everything at random</option></select></label><label style="flex:1 1 160px"><span>Difficulty</span><select id="lvl"><option value="1">Must know</option><option value="2">Must know and common</option><option value="3">Everything</option></select></label></div>
+<label class="ck"><input type="checkbox" id="exam">Exam mode: no feedback until the end of the 10</label><button id="restart">Start a new session of 10</button>
+<p class="mut" style="margin-top:12px">Keys: <kbd>1</kbd>–<kbd>4</kbd> to choose, <kbd>G</kbd> <kbd>F</kbd> <kbd>C</kbd> for guessing, fairly sure or certain, <kbd>N</kbd> for next.</p></div>
+</div>
+</section>
+
+<style>
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:20px;margin-top:20px}.kpi{color:var(--mut);font-size:14.5px}.kpi b{display:block;font-size:46px;font-weight:600;letter-spacing:-.05em;line-height:1.1;color:var(--ink)}
+.bar{display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr) 5.5em;gap:10px;align-items:center;padding:5px 0}.bar i{display:block;height:11px;background:var(--tile);border-radius:6px;overflow:hidden}.bar i b{display:block;height:100%;border-radius:6px;background:var(--grad)}.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+#days{display:flex;align-items:end;gap:3px;height:190px;border-bottom:1px solid var(--line)}#days div{flex:1;display:flex;flex-direction:column;justify-content:end;height:100%}#days div>*{display:block}#days .w{background:var(--no);border-radius:5px 5px 0 0}#days .r{background:var(--ok)}
+.list>div,.item{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+</style>
+<section id="v-progress" hidden>
+<div class="band tint"><h1 id="phead">Your progress</h1><div class="kpi" id="kpi"></div></div>
+<div class="band solo"><h2>Last 30 days</h2><div id="days" role="img"></div><div class="row sp mut" style="font-size:15px;margin-top:6px"><span id="d0"></span><span><b style="color:var(--ok)">■</b> correct <b style="color:var(--no)">■</b> missed</span><span>Today</span></div></div>
+<div class="band two"><div><h2>Accuracy by area</h2><div id="cats"></div></div><div><h2>Does your confidence match?</h2><div id="conf"></div></div></div>
+<div class="band two"><div><h2>Work on these next</h2><div class="list" id="weak"></div></div>
+<div><h2>Goal and backup</h2><div class="row" style="align-items:end"><label style="flex:1 1 130px"><span>ECGs a day</span><input id="goal" type="number" min="1" max="200" inputmode="numeric"></label><label style="flex:1 1 170px"><span>Exam or rotation date</span><input id="target" type="date"></label></div><p id="plan" class="mut" style="margin:10px 0 18px"></p>
+<div class="row"><button id="bk">Download backup</button><button id="rsb">Restore a backup</button><input type="file" id="rs" accept=".json,application/json" hidden></div><p id="bkm" class="mut" role="status" style="margin-top:8px"></p></div></div>
+</section>
+
+<style>
+.at{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:18px;align-items:start}#alist{max-height:640px;overflow-y:auto}#alist button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;font-weight:500}#alist button:hover{background:var(--row)}#alist button[aria-current=true]{background:var(--ac);color:var(--on);font-weight:600}#alist button[aria-current=true] .mut{color:inherit}#alist h3{margin:0;padding:12px 16px 6px;color:var(--mut);font:13px/1.4 "Space Mono",monospace;border-bottom:1px solid var(--line)}
+@media(max-width:800px){.at{grid-template-columns:minmax(0,1fr)}#alist{max-height:260px}}
+#aview h2{font:600 19px/1.3 Inter,system-ui,sans-serif}</style>
+<section id="v-atlas" hidden>
+<div class="band tint"><h1>ECG atlas</h1><div class="row" style="margin-top:16px"><label style="flex:1 1 240px"><span>Search patterns</span><input id="aq" type="search" placeholder="Name, lead or finding"></label><label style="flex:0 1 240px"><span>Area</span><select id="acat"></select></label></div></div>
+<div class="band at"><div id="alist"></div><article id="aview"></article></div>
+</section>
+
+<style>
+.sk{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,190px);gap:8px 20px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}@media(max-width:760px){.sk{grid-template-columns:minmax(0,1fr)}}.sg{margin-bottom:18px;padding-bottom:8px}.sk:last-child{border:0}
+.kpi.sm b{font-size:36px}
+</style>
+<section id="v-skills" hidden>
+<div class="band tint"><h1>Skills you can show</h1><p class="lede" style="margin-top:8px">Rate yourself honestly. Your practice results sit beside each skill, so the rating has evidence.</p><div class="kpi sm" id="skk"></div></div>
+<div class="band" id="skl"></div>
+</section>
+
+<style>
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}.wide{grid-column:1/-1}.case{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px;background:var(--row)}.case p{margin:4px 0;overflow-wrap:anywhere}.tag{font-size:14px;font-weight:600;padding:5px 10px;border-radius:11px;background:var(--tile)}.tag.bad{background:var(--ac);color:var(--on)}
+</style>
+<section id="v-cases" hidden>
+<div class="band tint"><h1>Real ECGs you have read</h1><p class="lede" style="margin-top:8px">Never enter a name, file number, date of birth or anything that could identify a patient.</p><div class="kpi sm" id="ck"></div></div>
+<div class="band two"><div><h2 id="cft">Log an ECG</h2><form id="cf" class="form"><label><span>Date</span><input id="c-date" type="date"></label><label><span>Setting</span><select id="c-set"><option>Emergency</option><option>Ward</option><option>ICU or CCU</option><option>Clinic</option><option>Teaching or conference</option></select></label><label class="wide"><span>Clinical question</span><input id="c-q" maxlength="200" placeholder="Adult with chest pain for 2 hours"></label><label class="wide"><span>Your reading</span><textarea id="c-me" maxlength="1500" required></textarea></label><label class="wide"><span>Final reading</span><textarea id="c-fin" maxlength="1500"></textarea></label><label><span>Did you get it right?</span><select id="c-ok"><option value="">Not confirmed yet</option><option value="yes">Yes</option><option value="part">Partly</option><option value="no">Missed it</option></select></label><label><span>Confirmed by</span><select id="c-by"><option value="">Not yet</option><option>Senior or consultant</option><option>Cardiology</option><option>Echo or angiography</option><option>Labs or clinical course</option></select></label><label class="wide"><span>Pattern</span><select id="c-pat"></select></label><label class="wide"><span>What you learned</span><textarea id="c-less" maxlength="1500"></textarea></label><label class="ck wide"><input type="checkbox" id="c-fu">Follow up later</label><div class="row wide"><button class="go" id="c-save">Save case</button><button type="button" id="c-cancel">Clear</button><span id="c-msg" role="status" class="mut"></span></div></form></div>
+<div><h2>Case log</h2><div class="row" style="margin-bottom:14px"><input id="cq" type="search" aria-label="Search cases" placeholder="Search cases" style="flex:1 1 160px;width:auto"><select id="cfl" aria-label="Filter cases" style="flex:1 1 140px;width:auto"><option value="">All cases</option><option value="fu">To follow up</option><option value="open">Not confirmed</option><option value="miss">Missed or partly right</option></select><button id="csv">Download CSV</button></div><div id="cl"></div></div></div>
+</section>
+
+<style>
+.calc{background:var(--row);border:1px solid var(--line);border-radius:14px;padding:14px 16px 16px}.calc output{display:block;margin-top:10px;padding:10px 14px;background:var(--tile);border-radius:12px;min-height:46px}.cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}.calc .form{grid-template-columns:repeat(2,minmax(0,1fr))}table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:block;border:0;padding:2px 0}.stack td:first-child{font-weight:700}}
+</style>
+<section id="v-tools" hidden>
+<div class="band tint"><h1>Read an ECG in order</h1><p class="lede" style="margin-top:8px">Fill in what you see and the report writes itself.</p><form id="rd" class="form" style="margin-top:14px"></form><label style="margin-top:14px"><span>Report</span><textarea id="rep" readonly style="min-height:110px"></textarea></label><div class="row" style="margin-top:10px"><button class="go" id="repc">Copy report</button><button id="reps">Use in a new case</button><button id="repx">Clear</button><span id="repm" role="status"></span></div></div>
+<div class="band solo"><h2>Calculators</h2><div class="cg">
+<div class="calc"><h3>Rate</h3><div class="form"><label><span>R–R in large boxes</span><input id="t-lb" type="number" step="any" min="0" value="4"></label><label><span>QRS in a 10 s strip</span><input id="t-n" type="number" min="0" value="12"></label></div><output id="o-rate"></output></div>
+<div class="calc"><h3>Corrected QT</h3><div class="form"><label><span>QT, ms</span><input id="t-qt" type="number" min="0" value="400"></label><label><span>Heart rate</span><input id="t-hr" type="number" min="0" value="75"></label><label class="wide"><span>Patient</span><select id="t-sx"><option value="m">Man</option><option value="f">Woman</option></select></label></div><output id="o-qt"></output></div>
+<div class="calc"><h3>Axis</h3><div class="form"><label><span>Net QRS in I, mm</span><input id="t-i" type="number" step="any" value="6"></label><label><span>Net QRS in aVF, mm</span><input id="t-f" type="number" step="any" value="7"></label></div><output id="o-ax"></output></div>
+<div class="calc"><h3>LVH voltage</h3><div class="form"><label><span>S in V1, mm</span><input id="t-s1" type="number" step="any" value="12"></label><label><span>Taller R, V5 or V6</span><input id="t-r5" type="number" step="any" value="18"></label><label><span>R in aVL, mm</span><input id="t-rl" type="number" step="any" value="5"></label><label><span>S in V3, mm</span><input id="t-s3" type="number" step="any" value="10"></label></div><output id="o-lv"></output></div>
+<div class="calc"><h3>MI with LBBB or pacing</h3><label class="ck"><input type="checkbox" id="t-c1">ST elevation of 1 mm or more, same direction as QRS</label><label class="ck"><input type="checkbox" id="t-c2">ST depression of 1 mm or more in V1, V2 or V3, same direction as QRS</label><div class="form"><label><span>ST elevation, mm</span><input id="t-st" type="number" step="any" min="0" value="2"></label><label><span>S depth there, mm</span><input id="t-sd" type="number" step="any" min="0" value="14"></label></div><output id="o-sg"></output></div>
+<div class="calc"><h3>ST elevation limit</h3><div class="form"><label><span>Patient</span><select id="t-who"><option value="m40">Man, 40 or over</option><option value="m39">Man, under 40</option><option value="f">Woman</option></select></label><label><span>Leads</span><select id="t-ld"><option value="v23">V2–V3</option><option value="oth">Other standard leads</option><option value="post">V7–V9</option></select></label></div><output id="o-st"></output></div>
+</div></div>
+<div class="band two"><div><h2>Which wall, which artery</h2><table class="stack"><thead><tr><th>Wall</th><th>ST elevation</th><th>Usual artery</th></tr></thead><tbody id="terr"></tbody></table></div><div><h2>Normal values</h2><table id="norms"></table></div></div>
+</section>
+</main>
+<style>footer{padding-bottom:40px;font-size:14.5px}footer>div{padding:18px 20px 10px;color:var(--mut)}footer p{max-width:90ch}#toast{position:fixed;left:16px;bottom:16px;background:var(--solid);border:1px solid var(--edge);border-radius:18px;box-shadow:var(--sh);padding:8px 8px 8px 18px;display:flex;gap:12px;align-items:center;z-index:9}</style>
+<footer><div><p>Traces are drawn by computer for teaching. They are not patient recordings, and real ECGs are messier. This page supports study, not clinical decisions: follow your local protocols and ask a senior.</p><p>This is a personal study page. Progress is saved in this browser only, so download a backup from the Progress section now and then.</p><p>Criteria: <a href="https://pubmed.ncbi.nlm.nih.gov/30165617/">Fourth universal definition of MI, 2018</a>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6009807/table/tbl2">modified Sgarbossa criteria</a>, <a href="https://foamed.ebmedicine.net/rapid-reference/stemi-ecg/">STEMI ECG reference</a>.</p></div></footer>
+<div id="toast" role="status" hidden></div>
+<script src="ecg.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
